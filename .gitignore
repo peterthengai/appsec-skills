@@ -1,0 +1,26 @@
+# Local development records and assistant context
+/.private/
+/backlog/
+/notes/
+/CURRENT.md
+/AGENTS.md
+/.codex-attachments/
+/.codex/
+/.claude/
+
+# Keep assessment data outside the distribution
+/.security/
+/assessments/
+/evidence/
+/reports/
+/security-assessments/
+/security-practice/
+.env
+.env.*
+*.key
+*.pem
+*.log
+node_modules/
+dist/
+__pycache__/
+*.pyc
