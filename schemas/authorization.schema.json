@@ -1,0 +1,129 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Local review grant, version 1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "version",
+    "mode",
+    "assessment",
+    "grant",
+    "sources",
+    "permissions",
+    "budget"
+  ],
+  "properties": {
+    "version": {
+      "const": 1,
+      "type": "integer"
+    },
+    "mode": {
+      "const": "local-only"
+    },
+    "assessment": {
+      "type": "string",
+      "pattern": "^A[0-9]{1,8}(?![\\s\\S])"
+    },
+    "grant": {
+      "type": "string",
+      "pattern": "^G[0-9]{1,8}(?![\\s\\S])"
+    },
+    "sources": {
+      "type": "object",
+      "minProperties": 1,
+      "maxProperties": 100,
+      "propertyNames": {
+        "pattern": "^S[0-9]{1,8}(?![\\s\\S])"
+      },
+      "additionalProperties": {
+        "enum": [
+          "public",
+          "internal",
+          "confidential",
+          "restricted",
+          "secret",
+          "unclassified"
+        ]
+      }
+    },
+    "permissions": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "host",
+        "organization",
+        "user",
+        "scope"
+      ],
+      "properties": {
+        "host": {
+          "$ref": "#/$defs/permissions"
+        },
+        "organization": {
+          "$ref": "#/$defs/permissions"
+        },
+        "user": {
+          "$ref": "#/$defs/permissions"
+        },
+        "scope": {
+          "$ref": "#/$defs/permissions"
+        }
+      }
+    },
+    "budget": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "maxReads",
+        "maxBytes",
+        "maxLocalCalls"
+      ],
+      "properties": {
+        "maxReads": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "maxBytes": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 8388608
+        },
+        "maxLocalCalls": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100
+        }
+      }
+    }
+  },
+  "$defs": {
+    "permissions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "source",
+          "operation"
+        ],
+        "properties": {
+          "source": {
+            "type": "string",
+            "pattern": "^S[0-9]{1,8}(?![\\s\\S])"
+          },
+          "operation": {
+            "enum": [
+              "read",
+              "record",
+              "report",
+              "local-model"
+            ]
+          }
+        }
+      },
+      "uniqueItems": true,
+      "maxItems": 400
+    }
+  }
+}
