@@ -6,6 +6,8 @@ AppSec Skills is a design for a portable security review practice. A developer c
 
 **Status** · Design baseline. This checkout contains the specification and implementation plan. There are no installable skills, validated assistant integrations or published packages yet.
 
+Contributors can resume from [current work](CURRENT.md) and the [work packages](docs/work-packages.md).
+
 ## Start here
 
 | If you want to… | Read |
@@ -20,7 +22,7 @@ AppSec Skills is a design for a portable security review practice. A developer c
 
 A user points their existing AI assistant at an authorized feature or design. The assistant builds a threat model, identifies questions it cannot answer, records a challenge to each material conclusion and produces editable Markdown. A second session can resume from those records. A scanner, runtime target, hosted model account and database are all optional.
 
-The existing DAST Runtime Security Platform stays independent. Its results can eventually contribute attributed runtime evidence through a reviewed adapter. No runtime execution or external transmission is authorized by this repository.
+The optional runtime companion stays independent. Its results can eventually contribute attributed runtime evidence through a reviewed adapter. No runtime execution or external transmission is authorized by this repository.
 
 ## License
 

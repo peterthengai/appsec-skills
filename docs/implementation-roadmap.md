@@ -2,6 +2,8 @@
 
 The first outcome is a defensible, editable threat model. Complete one milestone at a time. Move forward on evidence from the previous gate. A milestone number expresses order, not a delivery date.
 
+See [current work](../CURRENT.md) for the active milestone and [work packages](work-packages.md) for dependencies and concrete tests.
+
 ## Sequence
 
 | Phase | Deliverable | Exit test |

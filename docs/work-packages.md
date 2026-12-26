@@ -1,0 +1,43 @@
+# AppSec Skills work packages
+
+[Milestones](implementation-roadmap.md) define the product outcomes. [Current work](../CURRENT.md) identifies the next package. Numbers are stable references. Follow the order below and verify prerequisites in source before relying on them.
+
+## A02 Assessment history and structural validation
+
+Use the records in the [architecture](architecture.md), [validator contract](skill-contracts.md), [privacy rules](../methodology/privacy.md) and [invoice example](invoice-example.md). A00 and A13 are prerequisites. A15 supplies repeatable input. Keep assessment data in a disposable directory outside the checkout.
+
+1. Specify versioned assessment and evidence schemas under `schemas/`. Separate logical IDs, immutable revisions and content digests. Record parent, scope, source revision, sensitivity, availability, reviewed and retained state, and the selected completion target. Preserve unknown optional extensions.
+2. Implement read, validate, compare and exclusive append under `utilities/records/`. Begin with one invoice assessment, a root revision and one correction. Use relative references under a verified root. Stage on the same volume and verify references, parent and content hashes before atomic publication. A stale writer must never overwrite a valid revision.
+3. Expose deterministic diagnostics under `utilities/validate/` with record ID, failing field or reference, gate and remedy. Offer an explicit interface for later domain checks. Define how `appsec-validate` reports an unchecked draft when a required check cannot run.
+4. Reopen a moved copy without conversation history. Compare the two revisions and show what evidence changed and what remained unresolved. Preserve old bytes. Do not infer deployment, control effectiveness or permission to deliver.
+
+| Synthetic case | Required result |
+| --- | --- |
+| Fresh process, moved folder, no network | Resolve identities and references, verify both revisions and resume from the last complete one. |
+| Duplicate ID, conflicting writers or stale parent | One valid successor at most. Original and winning revision still verify. |
+| Unsupported major version, invalid reference, altered digest or path escaping the root | Explain the failure without reading unrelated files or modifying the workspace. No implicit migration. |
+| Interrupted write or missing required domain check | Preserve the previous revision. Block finalization and identify the missing evidence or check. |
+
+Exercise each row with automated positive and negative cases. Keep expected answers outside the review packet. No database, external synchronization or new provider is in scope.
+
+## Remaining sequence
+
+| Package | Input | Observable completion |
+| --- | --- | --- |
+| A01 · Skill interface and coordinator | A02 and A13 | Resolve existing assessment and base revision, enforce permissions and record the next permitted step. A rejected stage stays rejected on resume. |
+| A03 · Discovery | A01 and A15 | Map components, owners, assets, boundaries, flows and scope gaps from selected material without running application code. |
+| A05 · Questions | A03 | Cover the 19 core topics and only applicable follow-ups. Cite evidence, leave unknowns open and distinguish inference from engineer testimony. |
+| A04 · Threat model | A03 and A05 | Tie scenarios to named invariants and assets. Explain likelihood, impact, mitigations and contrary evidence. A missing answer alone produces no finding. |
+| A09 · Classification | A04 | Preserve source attribution and conflicting observations. Distinguish duplicates from shared fixes and keep technical disposition separate from risk acceptance. |
+| A08 · Evidence challenge | A04 and A09 | Exercise scope-only discovery before reconciliation. Challenge each material claim against enforcement and counterevidence. Record actual independence and unresolved facts. |
+| A10 · Reports | A02 and A08 | Render editable working and final Markdown, including scope, flows, limits and actions. Preserve manual edits and surface overlapping factual changes. |
+| A17 · Usability | A10 | A second reader can reproduce the invoice review, tell supported conclusions from unknowns and resume without chat history. |
+| A18 · M1 integration | A15 and A17 | Repeat design-only and selected-source cases from a clean session. Test incomplete evidence and manual conflicts. Meet the roadmap criteria before expanding. |
+| A06 · Independent source review | M1 | Trace an invariant through callers, enforcement and configuration. Distinguish confirmed source behavior from deployment. |
+| A07 · Static adapters | A06 and A13 | Normalize authorized tool results with tool identity, scope and omissions. Missing, partial and failed runs remain distinguishable. |
+| A11 · Reassessment | A07, A09 and A10 | Reopen a regression, expire an exception and retain old evidence through a schema change. |
+| A16 · Portability | A11 | Verify install, rollback, host capability limits and continuation on each claimed host. |
+| A12 · Optional runtime evidence | A11 and A16 | Consume a sanitized read-only receipt. Reject replay and changed targets. Preserve the complete source-only workflow without a companion. |
+| A14 · Extensions | A12 and A13 | Check provenance and permissions for policy and report packs. Test isolation, rollback and duplicate prevention with fictional destinations. |
+
+Use the [roadmap gates](implementation-roadmap.md) to evaluate each milestone. Keep real assessments, review outcomes, integration credentials and delivery approvals outside the distribution.
