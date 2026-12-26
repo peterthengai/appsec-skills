@@ -1,0 +1,7 @@
+{
+  "E4": {
+    "document": "P1",
+    "revision": 3,
+    "content": "Shared policy excerpt (pseudocode)\nfunction evaluate(customer, action, invoice):\n    if action == 'read' and customer.id == invoice.ownerId: return ALLOW\n    return DENIED"
+  }
+}

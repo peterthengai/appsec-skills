@@ -1,0 +1,37 @@
+{
+  "E1": {
+    "document": "R1",
+    "revision": 1,
+    "content": "The signed-in customer may download an invoice only when the invoice belongs to that customer."
+  },
+  "E2": {
+    "document": "D1",
+    "revision": 3,
+    "content": "Customer → Invoice API → Shared decision service. The API asks for a read decision before requesting a document from the invoice store. The API returns the document to the customer."
+  },
+  "E3": {
+    "document": "C1",
+    "revision": 7,
+    "content": "Controller excerpt (pseudocode)\nfunction download(customer, invoice):\n    decision = sharedPolicy.evaluate(customer, 'read', invoice)\n    if decision != ALLOW: return DENIED\n    return store.document(invoice)"
+  },
+  "E4": {
+    "document": "P1",
+    "revision": null,
+    "content": null
+  },
+  "E5": {
+    "document": "R2",
+    "revision": 2,
+    "content": "The acceptance inventory for invoice download must list both an owner download case and a denied non-owner case. Inventory and test execution are reviewed separately."
+  },
+  "E6": {
+    "document": "T1",
+    "revision": 1,
+    "content": "Complete acceptance inventory for invoice download, release candidate 1\nT-01: Owner downloads their invoice. Expected result: permitted."
+  },
+  "E7": {
+    "document": "T1",
+    "revision": 2,
+    "content": "Complete acceptance inventory for invoice download, release candidate 2\nT-01: Owner downloads their invoice. Expected result: permitted.\nT-02: Non-owner requests download. Expected result: denied."
+  }
+}
