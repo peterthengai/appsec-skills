@@ -24,7 +24,7 @@ with TemporaryDirectory() as directory:
     assert result["checkpoint"] == read(root).parent_ref
 ```
 
-The default selection covers the requirement and diagram (S1 and S2). Include S3 explicitly to plan a controller read. To test refusal, set `selection["decision"] = "decline"` before coordination. A fresh request against the returned checkpoint will still stop. Run `python -B -m unittest discover -s evaluations/coordinator -v` for the full exercise.
+The default selection covers the requirement and diagram (S1 and S2). Include S3 explicitly to plan a controller read. To test refusal, set `selection["decision"] = "decline"` before coordination. A fresh request against the returned checkpoint will still stop. Run `python -B -m unittest discover -s evaluations/coordinator -v` for the full exercise. Use the [discovery example](discovery.md) for execution with separate recording permission.
 
 ## Host interface
 

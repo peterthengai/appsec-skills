@@ -92,6 +92,21 @@ class LocalReview:
             return "read-budget"
         return None
 
+    def plan_discovery(self, sizes: dict[str, int]):
+        """Require both read and record for each public source in a local map."""
+        gap = self.plan_reads(sizes)
+        if gap:
+            return gap
+        return self.record_gap(sizes)
+
+    def record_gap(self, sources):
+        """Recheck permission for the host's separately authorized local checkpoint."""
+        for source in sources:
+            gap = self._check("record", source)
+            if gap:
+                return gap
+        return None
+
     def _receipt(self, operation, source, gap=None):
         # Never reflect unknown identifiers, exception messages or assessment text.
         return {

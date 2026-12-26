@@ -50,11 +50,27 @@ The [16 coordinator tests](../evaluations/coordinator/test_review.py) passed on 
 
 These checks cover planning only. A03 must verify the handoff and current authorization before reading material for discovery.
 
+## A03 Discovery
+
+Use A01 and A15 to map components, owners, assets, boundaries, flows and scope gaps from selected material without running application code.
+
+### A03 acceptance evidence
+
+The [16 discovery tests](../evaluations/discovery/test_discovery.py) passed on Linux. See the [skill](../skills/appsec-discover/SKILL.md) and [two-case exercise](discovery.md).
+
+| Case | Demonstrated result |
+| --- | --- |
+| Design and selected source | The map cited the ownership requirement, design and explicitly selected controller separately. Shared decision rules and deployment stayed unresolved. |
+| Changed or missing evidence | Removing a call left the design expectation unconfirmed. Conflicting component owners were retained. Unsupported material produced a partial map without executing or echoing instructions. |
+| Execution authority | Each permission layer could deny a read or recording. Budget exhaustion, refusal, changes in scope and loss of host authority prevented the handoff from establishing new coverage. |
+| Resume | A fresh offline process consumed a moved checkpoint. Stale requests, changed citations and replay failed. Previous evidence and blockers survived. |
+
+This gate covers the synthetic invoice vocabulary only. Assistant behavior and security conclusions remain unverified.
+
 ## Remaining sequence
 
 | Package | Input | Observable completion |
 | --- | --- | --- |
-| A03 · Discovery | A01 and A15 | Map components, owners, assets, boundaries, flows and scope gaps from selected material without running application code. |
 | A05 · Questions | A03 | Cover the 19 core topics and only applicable follow-ups. Cite evidence, leave unknowns open and distinguish inference from engineer testimony. |
 | A04 · Threat model | A03 and A05 | Tie scenarios to named invariants and assets. Explain likelihood, impact, mitigations and contrary evidence. A missing answer alone produces no finding. |
 | A09 · Classification | A04 | Preserve source attribution and conflicting observations. Distinguish duplicates from shared fixes and keep technical disposition separate from risk acceptance. |

@@ -1,6 +1,6 @@
 # Skill contracts
 
-Names are logical identifiers. A host adapter supplies invocation syntax. The [appsec-review method](../skills/appsec-review/SKILL.md) and [reference interface](coordinator.md) cover local discovery planning for synthetic drafts. The remaining specialist interfaces are design contracts. No assistant compatibility has been verified.
+Names are logical identifiers. A host adapter supplies invocation syntax. The [appsec-review method](../skills/appsec-review/SKILL.md) and [reference interface](coordinator.md) cover local planning. The [appsec-discover method](../skills/appsec-discover/SKILL.md) and [invoice adapter](discovery.md) cover synthetic discovery. No assistant compatibility has been verified.
 
 ## Common contract
 
