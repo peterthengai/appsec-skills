@@ -1,0 +1,46 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Synthetic evidence, version 1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "version", "id", "source", "sourceType", "locator", "sourceRevision",
+    "sha256", "captured", "origin", "availability", "reviewed", "retained",
+    "sensitivity", "redaction", "retention", "validity", "path"
+  ],
+  "properties": {
+    "version": {"const": 1, "type": "integer"},
+    "id": {"type": "string", "pattern": "^E[0-9]{1,8}(?![\\s\\S])"},
+    "source": {"type": "string", "pattern": "^S[0-9]{1,8}(?![\\s\\S])"},
+    "sourceType": {"enum": ["requirement", "diagram", "controller", "policy", "inventory"]},
+    "locator": {"type": "string", "pattern": "^[A-Z][0-9]{1,8}(?![\\s\\S])"},
+    "sourceRevision": {"type": ["integer", "null"], "minimum": 1, "maximum": 999999},
+    "sha256": {"type": ["string", "null"], "pattern": "^[a-f0-9]{64}(?![\\s\\S])"},
+    "captured": {"type": "string", "format": "date"},
+    "origin": {"const": "synthetic"},
+    "availability": {"enum": ["provided", "out-of-scope", "missing", "denied"]},
+    "reviewed": {"type": "boolean"},
+    "retained": {"type": "boolean"},
+    "sensitivity": {"const": "public"},
+    "redaction": {"const": "synthetic-only"},
+    "retention": {"enum": ["disposable", "none"]},
+    "validity": {"enum": ["current", "historical", "unknown"]},
+    "path": {"type": ["string", "null"], "pattern": "^E[0-9]{1,8}\\.txt(?![\\s\\S])"},
+    "extensions": {"type": "object"}
+  },
+  "allOf": [
+    {
+      "if": {"properties": {"availability": {"const": "provided"}}},
+      "then": {"properties": {"sourceRevision": {"type": "integer"}, "sha256": {"type": "string"}}},
+      "else": {"properties": {
+        "reviewed": {"const": false}, "retained": {"const": false},
+        "validity": {"const": "unknown"}, "sha256": {"type": "null"}
+      }}
+    },
+    {
+      "if": {"properties": {"retained": {"const": true}}},
+      "then": {"properties": {"path": {"type": "string"}, "retention": {"const": "disposable"}}},
+      "else": {"properties": {"path": {"type": "null"}, "retention": {"const": "none"}}}
+    }
+  ]
+}

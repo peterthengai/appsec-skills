@@ -20,6 +20,19 @@ Use the records in the [architecture](architecture.md), [validator contract](ski
 
 Exercise each row with automated positive and negative cases. Keep expected answers outside the review packet. No database, external synchronization or new provider is in scope.
 
+### A02 acceptance evidence
+
+The [16 record tests](../evaluations/records/test_history.py) passed on Linux with disposable synthetic data. See [storage, recovery and validator usage](assessment-history.md) for prerequisites and limits.
+
+| Case | Demonstrated result |
+| --- | --- |
+| Move and resume | A fresh offline process verified both revisions and the original bytes. E7 was added, E6 became historical and E4 remained unavailable. |
+| Exclusive append | Two writers reached publication for the same parent. One won. Both committed revisions verified, and duplicate IDs and stale parents were rejected. |
+| Invalid records | Unsupported versions, stale citations, changed bytes, malformed paths and links blocked validation. Invalid metadata was rejected before payload reads. |
+| Incomplete work | A forced process exit left the previous revision readable. Pending publication and unavailable domain checks returned an unchecked draft. |
+
+These results satisfy the synthetic A02 gate only. M1 remains open.
+
 ## Remaining sequence
 
 | Package | Input | Observable completion |

@@ -1,6 +1,6 @@
 # AppSec Skills development status
 
-**Next package: A02, assessment history and structural validation.** Milestone M1 is open. Start with one movable synthetic assessment and a verified first revision. Follow the [A02 acceptance tests](docs/work-packages.md#a02-assessment-history-and-structural-validation) before implementing coordination.
+**Next package: A01, skill interface and coordinator.** Milestone M1 remains open. Start from the [A01 acceptance criteria](docs/work-packages.md#remaining-sequence) and verify A02 and A13 first. A01 has not started.
 
 ## Available now
 
@@ -8,15 +8,16 @@
 - A13 provides a [local policy check](utilities/policy/local_review.py), an [authorization schema](schemas/authorization.schema.json) and [privacy rules](methodology/privacy.md). Verify effective permission before reading input.
 - A15 provides [synthetic invoice packets](evaluations/invoice/packet.py) and an [evaluation rubric](evaluations/rubric.md). These check fixtures and expectations. End-to-end assistant behavior remains unverified.
 
-The revision writer, full validator, coordinated skill collection and editable report workflow remain planned. A scanner, database and hosted model are unnecessary for this milestone.
+A02 provides [local revision history and structural validation](docs/assessment-history.md) for one public synthetic assessment. All four [A02 acceptance cases](docs/work-packages.md#a02-assessment-history-and-structural-validation) passed on Linux. Domain validation, coordinated skills and the editable report workflow remain planned. A scanner, database and hosted model are unnecessary for this milestone.
 
 ## Reproduce the baseline
 
-Use Python 3.10+ with [jsonschema](utilities/policy/requirements.txt) available. Run both suites from the checkout root.
+Use Python 3.10+ with [jsonschema](utilities/policy/requirements.txt) available. Run all three suites from the checkout root on a local POSIX filesystem. Keep the disposable test directory outside the checkout.
 
 ```sh
 python -B -m unittest discover -s evaluations/privacy
 python -B -m unittest discover -s evaluations/invoice
+python -B -m unittest discover -s evaluations/records -v
 ```
 
-Expect 10 privacy and 4 packet checks at the initial baseline. Add dedicated record tests with A02. Retain the distinction between a missing check and a passed check. Move to A01 only after the A02 exit tests are reproducible.
+Expect 10 privacy, 4 packet and 16 record checks. Missing checks leave an unchecked draft. The record tests exercise structural behavior with synthetic inputs. The domain callbacks in the tests are stand-ins. No security conclusion or assistant compatibility follows from these results.

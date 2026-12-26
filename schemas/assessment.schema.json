@@ -1,0 +1,71 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Synthetic assessment revision, version 1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "version", "application", "assessment", "revision", "parent", "date",
+    "purpose", "profile", "target", "scope", "exclusions", "capabilities",
+    "permissions", "budget", "stages", "blockers", "nextAction", "references"
+  ],
+  "properties": {
+    "version": {"const": 1, "type": "integer"},
+    "application": {"$ref": "#/$defs/id"},
+    "assessment": {"type": "string", "pattern": "^A[0-9]{1,8}(?![\\s\\S])"},
+    "revision": {"$ref": "#/$defs/revision"},
+    "parent": {
+      "type": ["object", "null"],
+      "additionalProperties": false,
+      "required": ["revision", "sha256"],
+      "properties": {
+        "revision": {"$ref": "#/$defs/revision"},
+        "sha256": {"$ref": "#/$defs/digest"}
+      }
+    },
+    "date": {"type": "string", "format": "date"},
+    "purpose": {"$ref": "#/$defs/id"},
+    "profile": {"$ref": "#/$defs/id"},
+    "target": {"enum": ["draft", "final-document", "complete-assessment"]},
+    "scope": {"$ref": "#/$defs/ids", "minItems": 1},
+    "exclusions": {"$ref": "#/$defs/ids"},
+    "capabilities": {"$ref": "#/$defs/ids"},
+    "permissions": {"type": "array", "uniqueItems": true, "maxItems": 100,
+      "items": {"type": "string", "pattern": "^G[0-9]{1,8}(?![\\s\\S])"}},
+    "budget": {"$ref": "#/$defs/id"},
+    "stages": {
+      "type": "array", "maxItems": 100,
+      "items": {
+        "type": "object", "additionalProperties": false,
+        "required": ["id", "state"],
+        "properties": {
+          "id": {"$ref": "#/$defs/id"},
+          "state": {"enum": ["pending", "running", "completed", "partial", "failed", "declined", "blocked", "not-applicable"]},
+          "reason": {"$ref": "#/$defs/id"}
+        },
+        "if": {"properties": {"state": {"const": "completed"}}},
+        "else": {"required": ["reason"]}
+      }
+    },
+    "blockers": {"$ref": "#/$defs/ids"},
+    "nextAction": {"$ref": "#/$defs/id"},
+    "references": {
+      "type": "array", "maxItems": 100,
+      "items": {
+        "type": "object", "additionalProperties": false,
+        "required": ["id", "sourceRevision", "sha256"],
+        "properties": {
+          "id": {"type": "string", "pattern": "^E[0-9]{1,8}(?![\\s\\S])"},
+          "sourceRevision": {"$ref": "#/$defs/revision"},
+          "sha256": {"$ref": "#/$defs/digest"}
+        }
+      }
+    },
+    "extensions": {"type": "object"}
+  },
+  "$defs": {
+    "id": {"type": "string", "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,63}(?![\\s\\S])"},
+    "ids": {"type": "array", "items": {"$ref": "#/$defs/id"}, "uniqueItems": true, "maxItems": 100},
+    "revision": {"type": "integer", "minimum": 1, "maximum": 999999},
+    "digest": {"type": "string", "pattern": "^[a-f0-9]{64}(?![\\s\\S])"}
+  }
+}
