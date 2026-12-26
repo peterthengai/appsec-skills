@@ -59,6 +59,12 @@ class LocalReview:
             return "secret-excluded"
         if classification in ("restricted", "unclassified") and operation != "read":
             return "restricted-output"
+        return self.host_gap()
+
+    def host_gap(self):
+        """Check current host guarantees without granting access to any source."""
+        if self._revoked:
+            return "revoked"
         try:
             host = self._state(self._assessment, self._grant)
         except Exception:
@@ -70,6 +76,20 @@ class LocalReview:
             return "revoked"
         if not all(v is True for v in (host.local_inference, host.local_storage, host.offline_tools)):
             return "local-only-unverified"
+        return None
+
+    def plan_reads(self, sizes: dict[str, int]):
+        """Check a proposed batch of public snapshot reads without consuming authority."""
+        for source, size in sizes.items():
+            gap = self._check("read", source)
+            if gap:
+                return gap
+            if self._sources[source] != "public":
+                return "classification-mismatch"
+            if type(size) is not int or size <= 0:
+                return "invalid-size"
+        if not sizes or len(sizes) > self._reads or sum(sizes.values()) > self._bytes:
+            return "read-budget"
         return None
 
     def _receipt(self, operation, source, gap=None):

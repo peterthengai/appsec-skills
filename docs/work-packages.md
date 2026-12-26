@@ -33,11 +33,27 @@ The [18 record tests](../evaluations/records/test_history.py) passed on Linux wi
 
 These results satisfy the synthetic A02 gate only. M1 remains open.
 
+## A01 Skill interface and coordinator
+
+Use A02 and A13 to resolve an existing assessment and base revision, enforce permissions and record the next permitted step. A rejected stage stays rejected on resume.
+
+### A01 acceptance evidence
+
+The [16 coordinator tests](../evaluations/coordinator/test_review.py) passed on Linux using disposable synthetic histories and simulated host callbacks. See the [request and handoff](coordinator.md) and [skill](../skills/appsec-review/SKILL.md).
+
+| Case | Demonstrated result |
+| --- | --- |
+| Identity and history | A mismatched digest, stale parent, different scope, protected target, corrupt payload or pending publication stopped planning. |
+| Authority | Missing host assurances or workspace approval prevented access. Each A13 permission layer could reject the selection. Revocation during staging prevented publication. |
+| Checkpoint | Design-only and selected-controller inputs produced pending discovery plans. Missing, ambiguous or stale evidence and insufficient budgets yielded visible gaps. Plans recorded zero new coverage. |
+| Resume | Declines survived a move, offline process restart, changed selection, broader permissions and a correction omitting the stage. A stale writer could not replace a concurrent decline. |
+
+These checks cover planning only. A03 must verify the handoff and current authorization before reading material for discovery.
+
 ## Remaining sequence
 
 | Package | Input | Observable completion |
 | --- | --- | --- |
-| A01 · Skill interface and coordinator | A02 and A13 | Resolve existing assessment and base revision, enforce permissions and record the next permitted step. A rejected stage stays rejected on resume. |
 | A03 · Discovery | A01 and A15 | Map components, owners, assets, boundaries, flows and scope gaps from selected material without running application code. |
 | A05 · Questions | A03 | Cover the 19 core topics and only applicable follow-ups. Cite evidence, leave unknowns open and distinguish inference from engineer testimony. |
 | A04 · Threat model | A03 and A05 | Tie scenarios to named invariants and assets. Explain likelihood, impact, mitigations and contrary evidence. A missing answer alone produces no finding. |

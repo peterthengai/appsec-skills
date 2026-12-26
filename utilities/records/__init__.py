@@ -24,6 +24,7 @@ class Revision:
     evidence: list
     digest: str
     interrupted: bool = False
+    declined: frozenset[str] = frozenset()
 
     @property
     def parent_ref(self):
@@ -120,7 +121,7 @@ def _check_parent(assessment, previous):
                 raise Invalid(aid, key, "identity", "Keep the original logical identity.")
 
 
-def _verify(fd, previous, prior_revisions, interrupted=False):
+def _verify(fd, previous, prior_revisions, interrupted=False, snapshots=None):
     files = {name: _read(fd, name, "revision") for name in ("assessment.json", "evidence.json")}
     assessment = _decode(files["assessment.json"], "assessment.json")
     evidence = _decode(files["evidence.json"], "evidence.json")
@@ -139,13 +140,18 @@ def _verify(fd, previous, prior_revisions, interrupted=False):
             data = _read(fd, item["path"], item["id"], _PAYLOAD)
             if _hash(data) != item["sha256"]:
                 raise Invalid(item["id"], "sha256", "integrity", "Restore the referenced snapshot bytes.")
-    return Revision(assessment, evidence, _hash(manifest), interrupted), latest
+            if snapshots is not None:
+                snapshots[item["id"]] = data
+    declined = frozenset(s["id"] for s in assessment["stages"] if s["state"] == "declined")
+    if previous:
+        declined |= previous.declined
+    return Revision(assessment, evidence, _hash(manifest), interrupted, declined), latest
 
 
 _STAGE = re.compile(r"\.stage-[a-f0-9]{32}")
 
 
-def _history(root, requested=()):
+def _history(root, requested=(), *, snapshots=None):
     """Keep the tip, requested revisions and highest source revision per locator."""
     selected = {}
     latest = {}
@@ -160,7 +166,8 @@ def _history(root, requested=()):
             raise Invalid("workspace", "revision", "history", "Restore a contiguous, dedicated revision directory.")
         try:
             with _directory(name, root) as fd:
-                previous, latest = _verify(fd, previous, latest, interrupted)
+                previous, latest = _verify(fd, previous, latest, interrupted,
+                                           snapshots if number == len(committed) else None)
         except OSError:
             raise Invalid(name, "directory", "path", "Restore the original revision directory without links.") from None
         if number in requested:
@@ -177,6 +184,16 @@ def read(root, number=None):
     if tip is None:
         raise Invalid("workspace", "revision", "history", "Select an existing complete revision.")
     return tip if number is None else selected[number]
+
+
+def read_for_update(root):
+    """Read the verified tip and its exact retained bytes for an authorized checkpoint."""
+    snapshots = {}
+    with _workspace(root) as fd:
+        tip, _, _ = _history(fd, snapshots=snapshots)
+    if tip is None or tip.interrupted:
+        raise Invalid("workspace", "revision", "publication", "Resolve missing or pending publication first.")
+    return tip, snapshots
 
 
 def _prepare(assessment, evidence, snapshots):
@@ -211,8 +228,12 @@ def _write(fd, name, data):
         os.fsync(stream.fileno())
 
 
-def append(root, assessment, evidence, snapshots):
-    """Stage synthetic snapshots keyed by evidence ID. Publish only after readback."""
+def append(root, assessment, evidence, snapshots, *, guard=None):
+    """Publish after readback. An optional host guard must affirm staging and publication."""
+    def check_access():
+        if guard is not None and guard() is not True:
+            raise Invalid("workspace", "checkpoint", "permission", "Reconfirm checkpoint permission.")
+
     assessment, evidence, files = _prepare(assessment, evidence, snapshots)
     with _workspace(root) as fd:
         previous, _, latest = _history(fd)
@@ -221,6 +242,7 @@ def append(root, assessment, evidence, snapshots):
         number = int(assessment["revision"])
         if number > _LIMIT:
             raise Invalid("workspace", "revisions", "budget", "The history limit is 100 revisions.")
+        check_access()
         stage = ".stage-" + uuid4().hex
         os.mkdir(stage, 0o700, dir_fd=fd)
         try:
@@ -231,6 +253,7 @@ def append(root, assessment, evidence, snapshots):
                 if revision.digest != _hash(files["manifest.json"]):
                     raise Invalid("revision", "manifest", "integrity", "Recheck staged content.")
                 os.fsync(temp)
+                check_access()
                 # All successors of this parent contend for one slot. POSIX rename
                 # cannot replace a populated directory, including a concurrent winner.
                 try:
