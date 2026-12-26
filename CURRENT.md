@@ -20,4 +20,4 @@ python -B -m unittest discover -s evaluations/invoice
 python -B -m unittest discover -s evaluations/records -v
 ```
 
-Expect 10 privacy, 4 packet and 16 record checks. Missing checks leave an unchecked draft. The record tests exercise structural behavior with synthetic inputs. The domain callbacks in the tests are stand-ins. No security conclusion or assistant compatibility follows from these results.
+Expect 10 privacy, 4 packet and 18 record checks. Missing checks leave an unchecked draft. The record tests exercise structural behavior with synthetic inputs. The domain callbacks in the tests are stand-ins. No security conclusion or assistant compatibility follows from these results.

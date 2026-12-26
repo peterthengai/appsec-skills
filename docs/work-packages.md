@@ -22,13 +22,13 @@ Exercise each row with automated positive and negative cases. Keep expected answ
 
 ### A02 acceptance evidence
 
-The [16 record tests](../evaluations/records/test_history.py) passed on Linux with disposable synthetic data. See [storage, recovery and validator usage](assessment-history.md) for prerequisites and limits.
+The [18 record tests](../evaluations/records/test_history.py) passed on Linux with disposable synthetic data. See [storage, recovery and validator usage](assessment-history.md) for prerequisites and limits.
 
 | Case | Demonstrated result |
 | --- | --- |
 | Move and resume | A fresh offline process verified both revisions and the original bytes. E7 was added, E6 became historical and E4 remained unavailable. |
 | Exclusive append | Two writers reached publication for the same parent. One won. Both committed revisions verified, and duplicate IDs and stale parents were rejected. |
-| Invalid records | Unsupported versions, stale citations, changed bytes, malformed paths and links blocked validation. Invalid metadata was rejected before payload reads. |
+| Invalid records | Unsupported versions, stale citations, changed bytes, malformed paths and links blocked validation. Append and resume rejected E6 as current after E7, even when a later inventory omitted E7. Invalid metadata was rejected before reading that revision's payloads. |
 | Incomplete work | A forced process exit left the previous revision readable. Pending publication and unavailable domain checks returned an unchecked draft. |
 
 These results satisfy the synthetic A02 gate only. M1 remains open.

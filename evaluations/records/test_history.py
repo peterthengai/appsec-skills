@@ -159,6 +159,44 @@ print(json.dumps([first.parent_ref, latest.assessment, latest.evidence, compare(
         candidate[0]["references"] = self.first.assessment["references"]
         self.assertEqual(self.rejected(candidate, "reference").record, "E6")
 
+    def test_omitting_newer_inventory_does_not_restore_old_citations(self):
+        second = append(self.root, *self.second)
+        candidate = invoice()
+        candidate[0].update(revision=3, parent=second.parent_ref, date="2026-01-03")
+        diagnostic = self.rejected(candidate, "reference")
+        self.assertEqual((diagnostic.record, diagnostic.field), ("E6", "sourceRevision"))
+
+        # A gap is valid, but cannot erase the known revision for locator T1.
+        gap = deepcopy(candidate)
+        gap[0]["references"].pop()
+        gap[1].pop()
+        del gap[2]["E6"]
+        third = append(self.root, *gap)
+        candidate[0].update(revision=4, parent=third.parent_ref)
+        self.rejected(candidate, "reference")
+        restored = invoice(third.parent_ref)
+        restored[0].update(revision=4, date="2026-01-04")
+        fourth = append(self.root, *restored)
+        self.assertEqual(read(self.root), fourth)
+
+    def test_resume_rejects_internally_consistent_stale_inventory(self):
+        second = append(self.root, *self.second)
+        assessment, evidence, snapshots = invoice()
+        assessment.update(revision=3, parent=second.parent_ref, date="2026-01-03")
+        # Reproduce a committed revision from the earlier, single-inventory writer.
+        _, _, files = records._prepare(assessment, evidence, snapshots)
+        folder = self.root / "r000003"
+        folder.mkdir()
+        for name, data in files.items():
+            (folder / name).write_bytes(data)
+        before = self.snapshot()
+        result = evaluate(self.root)
+        self.assertEqual(result["status"], "blocked")
+        diagnostic = result["diagnostics"][0]
+        self.assertEqual((diagnostic["record"], diagnostic["field"], diagnostic["gate"]),
+                         ("E6", "sourceRevision", "reference"))
+        self.assertEqual(self.snapshot(), before)
+
     def test_invalid_records_on_disk_fail_before_payload_access(self):
         folder = self.root / "r000001"
         path = folder / "evidence.json"

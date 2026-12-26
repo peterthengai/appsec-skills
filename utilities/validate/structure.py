@@ -56,8 +56,16 @@ def _schema(validator, value, record):
         raise Invalid(record, field, "schema", "Supply a valid version 1 field and use extensions for optional data.")
 
 
-def validate(assessment, evidence):
-    """Check metadata before any payload access. Only verified snapshots can be cited."""
+def check_current(evidence, latest):
+    """Reject current labels older than a known revision of the same source."""
+    for item in evidence:
+        if item["validity"] == "current" and item["sourceRevision"] < latest.get(item["locator"], 0):
+            raise Invalid(item["id"], "sourceRevision", "reference",
+                          "Reconcile the newer source before citing this version.")
+
+
+def validate(assessment, evidence, *, prior_revisions=None):
+    """Check metadata and return the latest source revisions seen across the chain."""
     aid = _identity(assessment, "A", "assessment")
     _schema(_ASSESSMENT, assessment, aid)
     if set(assessment["scope"]) & set(assessment["exclusions"]):
@@ -66,8 +74,8 @@ def validate(assessment, evidence):
         raise Invalid(aid, "evidence", "schema", "Supply an array of at most 100 records.")
 
     by_id = {}
-    current = {}
-    latest = {}
+    current = set()
+    latest = dict(prior_revisions or {})
     for index, item in enumerate(evidence):
         eid = _identity(item, "E", f"evidence.{index}")
         _schema(_EVIDENCE, item, eid)
@@ -81,10 +89,8 @@ def validate(assessment, evidence):
         if item["validity"] == "current":
             if locator in current:
                 raise Invalid(eid, "validity", "reference", "Mark superseded source versions historical.")
-            current[locator] = eid
-    for locator, eid in current.items():
-        if by_id[eid]["sourceRevision"] != latest[locator]:
-            raise Invalid(eid, "sourceRevision", "reference", "Reconcile the newer source before citing this version.")
+            current.add(locator)
+    check_current(evidence, latest)
 
     stages = [stage["id"] for stage in assessment["stages"]]
     if len(set(stages)) != len(stages):
@@ -102,3 +108,4 @@ def validate(assessment, evidence):
         for key in ("sourceRevision", "sha256"):
             if ref[key] != item[key]:
                 raise Invalid(aid, field + "." + key, "reference", "Recheck the citation against this snapshot.")
+    return latest

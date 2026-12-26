@@ -11,7 +11,7 @@ import re
 import stat
 from uuid import uuid4
 
-from utilities.validate.structure import Invalid, validate
+from utilities.validate.structure import Invalid, check_current, validate
 
 _METADATA = 512 * 1024
 _PAYLOAD = 64 * 1024
@@ -120,11 +120,11 @@ def _check_parent(assessment, previous):
                 raise Invalid(aid, key, "identity", "Keep the original logical identity.")
 
 
-def _verify(fd, previous, interrupted=False):
+def _verify(fd, previous, prior_revisions, interrupted=False):
     files = {name: _read(fd, name, "revision") for name in ("assessment.json", "evidence.json")}
     assessment = _decode(files["assessment.json"], "assessment.json")
     evidence = _decode(files["evidence.json"], "evidence.json")
-    validate(assessment, evidence)
+    latest = validate(assessment, evidence, prior_revisions=prior_revisions)
     _check_parent(assessment, previous)
     aid = assessment["assessment"]
     # Reconstruct from validated records. Never open a name supplied by the manifest.
@@ -139,15 +139,16 @@ def _verify(fd, previous, interrupted=False):
             data = _read(fd, item["path"], item["id"], _PAYLOAD)
             if _hash(data) != item["sha256"]:
                 raise Invalid(item["id"], "sha256", "integrity", "Restore the referenced snapshot bytes.")
-    return Revision(assessment, evidence, _hash(manifest), interrupted)
+    return Revision(assessment, evidence, _hash(manifest), interrupted), latest
 
 
 _STAGE = re.compile(r"\.stage-[a-f0-9]{32}")
 
 
 def _history(root, requested=()):
-    """Stream the chain once, keeping only requested revisions and the tip."""
+    """Keep the tip, requested revisions and highest source revision per locator."""
     selected = {}
+    latest = {}
     names = os.listdir(root)
     committed = sorted(n for n in names if not _STAGE.fullmatch(n))
     interrupted = len(names) != len(committed)
@@ -159,20 +160,20 @@ def _history(root, requested=()):
             raise Invalid("workspace", "revision", "history", "Restore a contiguous, dedicated revision directory.")
         try:
             with _directory(name, root) as fd:
-                previous = _verify(fd, previous, interrupted)
+                previous, latest = _verify(fd, previous, latest, interrupted)
         except OSError:
             raise Invalid(name, "directory", "path", "Restore the original revision directory without links.") from None
         if number in requested:
             selected[number] = previous
     if any(number not in selected for number in requested):
         raise Invalid("workspace", "revision", "history", "Select an existing complete revision.")
-    return previous, selected
+    return previous, selected, latest
 
 
 def read(root, number=None):
     """Verify the whole chain and return the requested revision or latest checkpoint."""
     with _workspace(root) as fd:
-        tip, selected = _history(fd, () if number is None else (number,))
+        tip, selected, _ = _history(fd, () if number is None else (number,))
     if tip is None:
         raise Invalid("workspace", "revision", "history", "Select an existing complete revision.")
     return tip if number is None else selected[number]
@@ -199,7 +200,7 @@ def _prepare(assessment, evidence, snapshots):
             raise Invalid(eid, "sha256", "integrity", "Supply the matching snapshot bytes.")
         files[f"{eid}.txt"] = data
     files["manifest.json"] = _manifest(assessment, evidence, files)
-    return assessment, files
+    return assessment, evidence, files
 
 
 def _write(fd, name, data):
@@ -212,10 +213,11 @@ def _write(fd, name, data):
 
 def append(root, assessment, evidence, snapshots):
     """Stage synthetic snapshots keyed by evidence ID. Publish only after readback."""
-    assessment, files = _prepare(assessment, evidence, snapshots)
+    assessment, evidence, files = _prepare(assessment, evidence, snapshots)
     with _workspace(root) as fd:
-        previous, _ = _history(fd)
+        previous, _, latest = _history(fd)
         _check_parent(assessment, previous)
+        check_current(evidence, latest)
         number = int(assessment["revision"])
         if number > _LIMIT:
             raise Invalid("workspace", "revisions", "budget", "The history limit is 100 revisions.")
@@ -225,7 +227,7 @@ def append(root, assessment, evidence, snapshots):
             with _directory(stage, fd) as temp:
                 for name, data in files.items():
                     _write(temp, name, data)
-                revision = _verify(temp, previous)
+                revision, _ = _verify(temp, previous, latest)
                 if revision.digest != _hash(files["manifest.json"]):
                     raise Invalid("revision", "manifest", "integrity", "Recheck staged content.")
                 os.fsync(temp)
@@ -250,7 +252,7 @@ def append(root, assessment, evidence, snapshots):
 def compare(root, before, after):
     """Compare two verified inventories without implying resolution or execution."""
     with _workspace(root) as fd:
-        _, selected = _history(fd, (before, after))
+        _, selected, _ = _history(fd, (before, after))
     old, new = selected[before], selected[after]
     left = {e["id"]: e for e in old.evidence}
     right = {e["id"]: e for e in new.evidence}
