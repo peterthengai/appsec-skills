@@ -1,6 +1,6 @@
 # AppSec Skills development status
 
-**Next package · A05, questions.** Milestone M1 remains open. Start from the [A05 acceptance criteria](docs/work-packages.md#remaining-sequence), the [discovery map](docs/discovery.md) and the [19 core topics](docs/product-specification.md#threat-model-and-questionnaire). Keep unknowns and attribution visible.
+**Current package · A05, questions.** The [read-only exercise](docs/questions.md) adds a draft view, evidence challenge and comparison for fictional data. Next, verify question relevance with an independent reader before expanding scope. Milestone M1 remains open. Start from the [A05 acceptance criteria](docs/work-packages.md#remaining-sequence), the [discovery map](docs/discovery.md) and the [19 core topics](docs/product-specification.md#threat-model-and-questionnaire). Keep unknowns and attribution visible.
 
 ## Available now
 
@@ -13,7 +13,7 @@
 
 ## Reproduce the baseline
 
-Use Python 3.10+ with [jsonschema](utilities/policy/requirements.txt) available. Run all five suites from the checkout root on a local POSIX filesystem. Keep the disposable test directory outside the checkout.
+Use Python 3.10+ with [jsonschema](utilities/policy/requirements.txt) available. Run all six suites from the checkout root on a local POSIX filesystem. Keep the disposable test directory outside the checkout.
 
 ```sh
 python -B -m unittest discover -s evaluations/privacy
@@ -21,6 +21,8 @@ python -B -m unittest discover -s evaluations/invoice
 python -B -m unittest discover -s evaluations/records -v
 python -B -m unittest discover -s evaluations/coordinator -v
 python -B -m unittest discover -s evaluations/discovery -v
+python -B -m unittest discover -s evaluations/questions -v
+python -B -m evaluations.questions.demo
 ```
 
-Expect 10 privacy, 4 packet, 18 record, 16 coordinator and 16 discovery checks. Missing checks leave an unchecked draft. The tests use synthetic inputs and simulated host and domain callbacks. No security conclusion or assistant compatibility follows from these results.
+Expect 10 privacy, 4 packet, 18 record, 16 coordinator, 16 discovery and 7 question checks. Missing checks leave an unchecked draft. The tests use synthetic inputs and simulated host and domain callbacks. No security conclusion or assistant compatibility follows from these results.

@@ -71,7 +71,7 @@ This gate covers the synthetic invoice vocabulary only. Assistant behavior and s
 
 | Package | Input | Observable completion |
 | --- | --- | --- |
-| A05 · Questions | A03 | Cover the 19 core topics and only applicable follow-ups. Cite evidence, leave unknowns open and distinguish inference from engineer testimony. |
+| A05 · Questions | A03 | Cover the 19 core topics and only applicable follow-ups. [Compare the two synthetic domains](questions.md), keep refusals terminal and reopen a missing answer when support disappears. Cite evidence, leave unknowns open and distinguish inference from engineer testimony. |
 | A04 · Threat model | A03 and A05 | Tie scenarios to named invariants and assets. Explain likelihood, impact, mitigations and contrary evidence. A missing answer alone produces no finding. |
 | A09 · Classification | A04 | Preserve source attribution and conflicting observations. Distinguish duplicates from shared fixes and keep technical disposition separate from risk acceptance. |
 | A08 · Evidence challenge | A04 and A09 | Exercise scope-only discovery before reconciliation. Challenge each material claim against enforcement and counterevidence. Record actual independence and unresolved facts. |

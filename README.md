@@ -8,6 +8,25 @@ AppSec Skills is a design for a portable security review practice. A developer c
 
 Contributors can resume from [current work](CURRENT.md) and the [work packages](docs/work-packages.md).
 
+## Try a draft assessment
+
+Run `python -B -m evaluations.questions.demo` from the checkout on a local POSIX filesystem with Python 3.10+ and jsonschema 4. The demonstration runs the coordinator and discovery on disposable invoice examples. Adding one controller excerpt to the design produces this working summary.
+
+<!-- demo start -->
+```text
+Invoice discovery r3 (completed). Decision pending.
+Invoice API only. The review excludes shared policy rule and deployment.
+Only the owning customer may download an invoice. [E1]
+The design delegates the read decision. [E2]
+The controller pseudocode requests a read decision. [E3]
+The new evidence answers the question about implementation.
+Still unresolved are the service owner and the approved rule reference.
+A decision request cannot establish how ownership is checked. An approved rule could establish source behavior. Deployment needs separate evidence.
+```
+<!-- demo end -->
+
+The decision stays open. The same exercise shows a refusal and a library reservation where acknowledgment and confirmation differ. [Inspect the questions, comparison and limits](docs/questions.md).
+
 ## Start here
 
 | If you want to… | Read |
