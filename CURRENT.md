@@ -2,6 +2,8 @@
 
 **Current package · A05, questions.** The [read-only exercise](docs/questions.md) adds a draft view, evidence challenge and comparison for fictional data. Check that readers can distinguish the caller, service owner and policy evidence. A declined review permits no follow-up. Milestone M1 remains open. Start from the [A05 acceptance criteria](docs/work-packages.md#remaining-sequence), the [discovery map](docs/discovery.md) and the [19 core topics](docs/product-specification.md#threat-model-and-questionnaire). Keep unknowns and attribution visible.
 
+The [decision review exercise](docs/reassessment.md) compares scoped evidence and change triggers without modifying assessment history. A11 remains open.
+
 ## Available now
 
 - A00 establishes the [product scope](docs/product-specification.md), [architecture](docs/architecture.md) and [skill interfaces](docs/skill-contracts.md). These are design contracts.
@@ -23,6 +25,7 @@ python -B -m unittest discover -s evaluations/coordinator -v
 python -B -m unittest discover -s evaluations/discovery -v
 python -B -m unittest discover -s evaluations/questions -v
 python -B -m evaluations.questions.demo
+python -B -m evaluations.questions.reassessment_demo
 ```
 
-Expect 10 privacy, 4 packet, 18 record, 16 coordinator, 16 discovery and 10 question checks. Missing checks leave an unchecked draft. The tests use synthetic inputs and simulated host and domain callbacks. No security conclusion or assistant compatibility follows from these results.
+Expect 10 privacy, 4 packet, 18 record, 16 coordinator, 16 discovery and 17 question and reassessment checks. Missing checks leave an unchecked draft. The tests use synthetic inputs and simulated host and domain callbacks. No security conclusion or assistant compatibility follows from these results.

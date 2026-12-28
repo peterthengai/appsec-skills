@@ -80,7 +80,7 @@ This gate covers the synthetic invoice vocabulary only. Assistant behavior and s
 | A18 · M1 integration | A15 and A17 | Repeat design-only and selected-source cases from a clean session. Test incomplete evidence and manual conflicts. Meet the roadmap criteria before expanding. |
 | A06 · Independent source review | M1 | Trace an invariant through callers, enforcement and configuration. Distinguish confirmed source behavior from deployment. |
 | A07 · Static adapters | A06 and A13 | Normalize authorized tool results with tool identity, scope and omissions. Missing, partial and failed runs remain distinguishable. |
-| A11 · Reassessment | A07, A09 and A10 | Reopen a regression, expire an exception and retain old evidence through a schema change. |
+| A11 · Reassessment | A07, A09 and A10 | Use the [read-only comparison](reassessment.md) to show selective reopening and missing evidence without automatic closure. Reopen a regression, expire an exception and retain old evidence through a schema change. |
 | A16 · Portability | A11 | Verify install, rollback, host capability limits and continuation on each claimed host. |
 | A12 · Optional runtime evidence | A11 and A16 | Consume a sanitized read-only receipt. Reject replay and changed targets. Preserve the complete source-only workflow without a companion. |
 | A14 · Extensions | A12 and A13 | Check provenance and permissions for policy and report packs. Test isolation, rollback and duplicate prevention with fictional destinations. |
