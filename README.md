@@ -15,13 +15,13 @@ Run `python -B -m evaluations.questions.demo` from the checkout on a local POSIX
 <!-- demo start -->
 ```text
 Invoice discovery r3 (completed). Decision pending.
-Invoice API only. The review excludes shared policy rule and deployment.
-Only the owning customer may download an invoice. [E1]
-The design delegates the read decision. [E2]
-The controller pseudocode requests a read decision. [E3]
-The new evidence answers the question about implementation.
-Still unresolved are the service owner and the approved rule reference.
-A decision request cannot establish how ownership is checked. An approved rule could establish source behavior. Deployment needs separate evidence.
+Invoice API only. The review excludes the shared policy rule and deployment.
+Only the customer who owns an invoice should be able to download it. This is a requirement. Enforcement is unknown. [E1]
+The design assigns the read decision to the shared policy service. The invoice API calls it. [E2]
+The controller pseudocode asks the shared policy service for a read decision. [E3]
+The controller excerpt answers only the question about the caller.
+The service owner and the approved rule reference remain unknown.
+We still cannot tell how the service checks ownership. An approved rule could explain the check. Deployment needs separate evidence.
 ```
 <!-- demo end -->
 

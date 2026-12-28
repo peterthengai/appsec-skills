@@ -65,7 +65,7 @@ def invoice_view(revision, previous=None):
 
     def view(facts, questions, challenge):
         result = _review("invoice", stage, scope, facts, questions,
-                         ["shared policy rule", "deployment"], challenge, previous)
+                         ["the shared policy rule", "deployment"], challenge, previous)
         return dict(result, revision=number, assessment=a["assessment"], checkpoint=revision.parent_ref,
                     next_action=a["nextAction"], reason=receipt["reason"])
 
@@ -93,12 +93,16 @@ def invoice_view(revision, previous=None):
     if any(eid not in covered or current[eid]["sourceType"] != "requirement" for eid in required):
         raise ValueError("Inconsistent requirement attribution")
     if required:
-        facts["requirement"] = _fact("Only the owning customer may download an invoice.", required, 2)
+        facts["requirement"] = _fact("Only the customer who owns an invoice should be able to "
+                                     "download it. This is a requirement. Enforcement is unknown.",
+                                     required, 2)
     else:
         questions["requirement"] = "Which customer may download the invoice?"
     for basis, key, text in [
-        ("design", "design", "The design delegates the read decision."),
-        ("pseudocode", "implementation", "The controller pseudocode requests a read decision."),
+        ("design", "design", "The design assigns the read decision to the shared policy service. "
+                             "The invoice API calls it."),
+        ("pseudocode", "implementation", "The controller pseudocode asks the shared policy service "
+                                         "for a read decision."),
     ]:
         refs = [f["evidence"] for f in graph["flows"] if f["from"] == "invoice-api"
                 and f["to"] == "shared-policy" and f["basis"] == basis
@@ -111,9 +115,11 @@ def invoice_view(revision, previous=None):
     if graph["flows"] and "design" not in facts:
         questions["design"] = "Does the design describe a delegated decision?"
     if "implementation" not in facts:
-        questions["implementation"] = "What does the controller do before requesting a document?"
+        questions["implementation"] = "What does the controller code show about requesting a read decision?"
     if "design" in facts or "implementation" in facts:
         component = next(c for c in graph["components"] if c["id"] == "shared-policy")
+        questions["reference"] = ("Which approved rule, if any, defines how the service checks "
+                                  "invoice ownership?")
         declarations = component["ownerDeclarations"]
         owners = {d["owner"] for d in declarations}
         refs = [d["evidence"] for d in declarations]
@@ -123,15 +129,18 @@ def invoice_view(revision, previous=None):
             if owners:
                 facts["owner"] = _fact("Conflicting owner declarations. Owner unknown.", refs,
                                        status="contradicted")
-            questions["owner"] = "Who owns the shared decision service?"
-        questions["reference"] = "Is there an approved reference for the ownership check?"
+            questions["owner"] = "Which team maintains the shared policy service?"
     if any(not set(x["refs"]) <= covered for x in facts.values()):
         raise ValueError("Unsupported citation")
-    challenge = ("A decision request cannot establish how ownership is checked. An approved rule "
-                 "could establish source behavior. Deployment needs separate evidence."
-                 if "implementation" in facts else
-                 "Design alone cannot establish controller behavior." if "design" in facts else
-                 "No documented decision flow is established by this selection.")
+    if "implementation" in facts:
+        challenge = ("We still cannot tell how the service checks ownership. An approved rule "
+                     "could explain the check. Deployment needs separate evidence.")
+    elif "design" in facts:
+        challenge = ("Each question needs independent evidence. Controller code shows the call. "
+                     "A policy document defines the check. A service directory identifies the team. "
+                     "Any one of these may be available without the other two.")
+    else:
+        challenge = "No documented decision flow is established by this selection."
     result = view(facts, questions, challenge)
     result["map_gaps"] = list(graph["gaps"])
     result["challenge_detail"] = {
@@ -180,12 +189,18 @@ def render(result):
         header += f' r{result["revision"]}'
     lines = [header + " (" + result["stage"] + "). Decision " + result["decision"] + "."]
     if result["decision"] == "stop":
-        return header + " (" + result["stage"] + "). Review stopped."
+        if result["stage"] == "declined":
+            return (header + " (declined). Review stopped. Do not ask for clarification, "
+                    "contact anyone or collect more evidence. No assessment conclusion.")
+        return header + " (blocked). Review stopped. No assessment conclusion."
     lines.append(result["scope"] + ". The review excludes " + " and ".join(result["exclusions"]) + ".")
     for fact in result["facts"].values():
         lines.append(fact["text"] + " [" + ", ".join(fact["refs"]) + "]")
     if result["answered"]:
-        lines.append("The new evidence answers the question about " + ", ".join(result["answered"]) + ".")
+        if result["answered"] == ["implementation"]:
+            lines.append("The controller excerpt answers only the question about the caller.")
+        else:
+            lines.append("The new evidence answers the question about " + ", ".join(result["answered"]) + ".")
     for key, (old, new) in result["changes"].items():
         if old and not new:
             lines.append("The current selection no longer supports the earlier " + key + " conclusion.")
@@ -197,8 +212,9 @@ def render(result):
     pending = sorted(result["open"].keys() - result["ask"].keys())
     if pending:
         labels = {"owner": "the service owner", "reference": "the approved rule reference"}
-        lines.append("Still unresolved are " + " and ".join(labels.get(k, k) for k in pending) + "."
-                     if len(pending) > 1 else "Still unresolved is " + labels.get(pending[0], pending[0]) + ".")
+        subjects = " and ".join(labels.get(k, k) for k in pending)
+        verb = "remain" if len(pending) > 1 else "remains"
+        lines.append(subjects.capitalize() + " " + verb + " unknown.")
     if result.get("challenge_detail", {}).get("unconfirmed_calls"):
         lines.append("The pseudocode leaves a design dependency unconfirmed.")
     lines.append(result["challenge"])

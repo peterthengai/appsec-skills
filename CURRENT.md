@@ -1,6 +1,6 @@
 # AppSec Skills development status
 
-**Current package · A05, questions.** The [read-only exercise](docs/questions.md) adds a draft view, evidence challenge and comparison for fictional data. Next, verify question relevance with an independent reader before expanding scope. Milestone M1 remains open. Start from the [A05 acceptance criteria](docs/work-packages.md#remaining-sequence), the [discovery map](docs/discovery.md) and the [19 core topics](docs/product-specification.md#threat-model-and-questionnaire). Keep unknowns and attribution visible.
+**Current package · A05, questions.** The [read-only exercise](docs/questions.md) adds a draft view, evidence challenge and comparison for fictional data. Check that readers can distinguish the caller, service owner and policy evidence. A declined review permits no follow-up. Milestone M1 remains open. Start from the [A05 acceptance criteria](docs/work-packages.md#remaining-sequence), the [discovery map](docs/discovery.md) and the [19 core topics](docs/product-specification.md#threat-model-and-questionnaire). Keep unknowns and attribution visible.
 
 ## Available now
 
@@ -25,4 +25,4 @@ python -B -m unittest discover -s evaluations/questions -v
 python -B -m evaluations.questions.demo
 ```
 
-Expect 10 privacy, 4 packet, 18 record, 16 coordinator, 16 discovery and 7 question checks. Missing checks leave an unchecked draft. The tests use synthetic inputs and simulated host and domain callbacks. No security conclusion or assistant compatibility follows from these results.
+Expect 10 privacy, 4 packet, 18 record, 16 coordinator, 16 discovery and 10 question checks. Missing checks leave an unchecked draft. The tests use synthetic inputs and simulated host and domain callbacks. No security conclusion or assistant compatibility follows from these results.

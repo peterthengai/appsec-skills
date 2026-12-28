@@ -72,6 +72,9 @@ class Questions(unittest.TestCase):
             return exercise(2, candidate=items)
         known = invoice_view(with_declarations(["O1"]))
         self.assertNotIn("owner", known["open"])
+        self.assertIn("reference", known["open"])
+        self.assertNotIn("reference", known["facts"])
+        self.assertEqual(known["challenge_detail"]["disposition"], "unknown")
         conflict = invoice_view(with_declarations(["O1", "O2"]), known)
         self.assertEqual(conflict["facts"]["owner"]["status"], "contradicted")
         self.assertIn("owner", conflict["ask"])
@@ -99,6 +102,38 @@ class Questions(unittest.TestCase):
         bad.assessment["extensions"]["appsec-discover-r3"]["map"]["flows"][1]["evidence"] = "E9"
         with self.assertRaises(ValueError):
             invoice_view(bad)
+
+    def test_separate_responsibility_rule_and_caller(self):
+        draft = invoice_view(self.design)
+        self.assertEqual(set(draft["ask"]), {"implementation", "owner", "reference"})
+        self.assertIn("independent evidence", render(draft))
+        self.assertIn("Enforcement is unknown", render(draft))
+        self.assertIn("Which team", draft["ask"]["owner"])
+        self.assertIn("approved rule", draft["ask"]["reference"])
+        updated = invoice_view(self.source, draft)
+        text = render(updated)
+        self.assertIn("decision to the shared policy service", text)
+        self.assertIn("controller pseudocode asks the shared policy service", text)
+        self.assertIn("Deployment needs separate evidence", text)
+        self.assertEqual(updated["challenge_detail"]["disposition"], "unknown")
+        self.assertEqual(updated["coverage"][6]["status"], "unknown")
+
+    def test_refusal_is_terminal_even_after_open_questions(self):
+        stopped = invoice_view(self.stopped, invoice_view(self.design))
+        self.assertEqual(stopped["next_action"], "stop")
+        self.assertFalse(stopped["authorized"] or stopped["facts"] or stopped["open"])
+        text = render(stopped)
+        self.assertIn("Do not ask for clarification", text)
+        self.assertIn("No assessment conclusion", text)
+        self.assertNotIn("?", text)
+        self.assertNotIn("declined", render(dict(stopped, stage="blocked")))
+
+    def test_readme_tracks_generated_update(self):
+        from pathlib import Path
+        readme = (Path(__file__).resolve().parents[2] / "README.md").read_text(encoding="utf8")
+        snippet = readme.split("<!-- demo start -->")[1].split("<!-- demo end -->")[0]
+        self.assertEqual(snippet.strip().splitlines()[1:-1],
+                         render(invoice_view(self.source, invoice_view(self.design))).splitlines())
 
     def test_second_domain(self):
         pending = library_view(["L1", "L2"])
