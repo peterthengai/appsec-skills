@@ -4,7 +4,17 @@ Evidence-driven application security for AI-assisted engineering.
 
 AppSec Skills is a design for a portable security review practice. A developer can start with a feature and a few files. A security engineer can use the same evidence to review scope, challenge conclusions and prepare a report in the organization's preferred format.
 
-**Status** · M1 in progress. The checkout includes synthetic fixtures, a local policy check, [assessment history with structural validation](docs/assessment-history.md), a [coordinator](docs/coordinator.md) and [invoice discovery](docs/discovery.md). Assistant integrations remain unverified. There are no published packages yet.
+**Status** · The [offline invoice exercise](docs/workflow.md) runs from discovery through editable reports. For the source case the generated report includes these decisions.
+
+> **H1 / permission question / unknown**
+>
+> Ownership enforcement is unknown. Obtain the approved rule and verify its binding. [E1, E2, E3]
+>
+> **G1 / inventory coverage / open**
+>
+> The complete acceptance inventory lists the owner case only. Add a denied non-owner case and recheck the list. [E5, E6]
+
+Rechecking the revised list closes G1 only. Assistant integrations remain unverified.
 
 Contributors can resume from [current work](CURRENT.md) and the [work packages](docs/work-packages.md).
 

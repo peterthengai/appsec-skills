@@ -86,3 +86,7 @@ This gate covers the synthetic invoice vocabulary only. Assistant behavior and s
 | A14 · Extensions | A12 and A13 | Check provenance and permissions for policy and report packs. Test isolation, rollback and duplicate prevention with fictional destinations. |
 
 Use the [roadmap gates](implementation-roadmap.md) to evaluate each milestone. Keep real assessments, review outcomes, integration credentials and delivery approvals outside the distribution.
+
+## Offline invoice acceptance
+
+Run [the reproduction](workflow.md) and the workflow suite in CURRENT. Require design and selected-source attribution, zero unsupported findings, named boundaries, unknown policy, a separately supported inventory gap, mixed evidence scope and limited-context challenge. Reject invented closure, changed history, withdrawal, unsafe edit paths and disputed facts. Verify the owner and heading on resume and the limited closure on recheck. Record independent reader results separately before claiming human usability.
