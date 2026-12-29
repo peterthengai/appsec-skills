@@ -34,3 +34,28 @@ Use a trusted baseline maintained outside the proposed change. Bind the decision
 Exit 0 means unchanged tracked inputs. Exit 1 means review is needed. The supplied example returns `reopen` with `policy` marked `unavailable`. Missing from both inventories is `unknown`. New evidence needs review, even if it appears favorable. Incomplete coverage prevents a clean result. Exit 2 means invalid input. Treat an absent result as an error. The output is advisory, carries untrusted text and never updates the baseline, validates a control, or grants release approval.
 
 The exercise covers selected evidence changes. Exception expiry, history migration, independent verification and production integration remain outside it. See [ASVS V8](https://github.com/OWASP/ASVS/blob/master/5.0/en/0x17-V8-Authorization.md) for authorization documentation and enforcement requirements.
+
+## Reassess a saved invoice review
+
+Use the [synthetic source and recheck workflow](workflow.md) first. In a new process, run these commands from the checkout with the same disposable POSIX workspace. If you ran resume between source and recheck, select report-3 instead. Use the report corresponding to revision 6.
+
+```sh
+python -B -m evaluations.workflow.reassess "$demo/invoice" report-2 combined
+python -B -m evaluations.workflow.reassess "$demo/invoice" report-2 combined --verify
+cat "$demo/invoice/review-2-combined/review.md"
+```
+
+Each case is a separate fictional branch from the verified revision. Run a case once, then use `--verify` to reconstruct the expected bytes and check the saved receipt. A stale report, inconsistent owner edits, altered baseline, missing receipt or output mismatch blocks verification. Preserve the original directory during reconciliation.
+
+| Case | Inventory gap G1 | Follow-up deferral X1 |
+| --- | --- | --- |
+| stable | Unchanged | Active |
+| regression | Reopened because the complete list dropped the denial case | Active |
+| expiry | Unchanged | Expired |
+| combined | Reopened | Expired |
+| missing | Unknown because the list is unavailable | Active |
+| conflict | Disputed because two lists disagree | Active |
+
+The fictional board defers follow-up on H1 through January 31. February 1 is the first expired day. H1 stays unknown in all cases. Only inventory evidence changes. No case establishes execution, deployment, risk acceptance or permission to send a report.
+
+The version 2 review bundle retains exact version 1 bytes in `prior-v1.json`. The receipt records input and output digests, warnings and the earlier report for rollback. This is a projection of a synthetic assessment into a new review format. The original history stays at its existing schema. Use the earlier report to return to the original view. This exercise does not implement general static adapters, exception governance or a production history migration.

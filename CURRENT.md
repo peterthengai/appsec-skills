@@ -2,7 +2,7 @@
 
 **M1 offline integration** · Run the [invoice workflow](docs/workflow.md) from a fresh local process. A05, A04, A09, A08 and A10 now work together on the synthetic fixture. A17 and A18 have automated reproduction and conflict tests. A separate human usability review remains outstanding. No general adapter or live security verdict is implied.
 
-The [decision review exercise](docs/reassessment.md) compares scoped evidence and change triggers without modifying assessment history. A11 remains open.
+The [decision review exercise](docs/reassessment.md) compares scoped evidence and change triggers without modifying assessment history. The [saved invoice reassessment](docs/reassessment.md#reassess-a-saved-invoice-review) reopens a regression, flags expiry and verifies a versioned review bundle. A11 remains open for static adapter integration and general history migration.
 
 ## Available now
 
@@ -29,4 +29,4 @@ python -B -m evaluations.questions.demo
 python -B -m evaluations.questions.reassessment_demo
 ```
 
-Expect 10 privacy, 4 packet, 18 record, 16 coordinator, 16 discovery 17 question and reassessment and 11 workflow checks. Missing checks leave an unchecked draft. The tests use synthetic inputs and simulated host and domain callbacks. No security conclusion or assistant compatibility follows from these results.
+Expect 10 privacy, 4 packet, 18 record, 16 coordinator, 16 discovery, 17 question and reassessment and 21 workflow checks. Missing checks leave an unchecked draft. The tests use synthetic inputs and simulated host and domain callbacks. No security conclusion or assistant compatibility follows from these results.
